@@ -1,0 +1,17 @@
+data/
+notebooks/
+images/
+reports/
+tests/
+scripts/
+models/
+app.py
+*.ipynb
+.git/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.github/

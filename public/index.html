@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Appraisal — Ames, Iowa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<style>
+  :root {
+    --paper: #0F2438;
+    --paper-deep: #0A1B2C;
+    --grid-line: #1C3B58;
+    --card: #14304A;
+    --card-border: #2C4F73;
+    --ink: #EAF3FB;
+    --ink-dim: #90AFC9;
+    --ink-faint: #5C7C97;
+    --brass: #D9A441;
+    --brass-hover: #C4922F;
+    --brass-dim: rgba(217,164,65,0.14);
+    --danger: #E2725B;
+    --danger-dim: rgba(226,114,91,0.14);
+    --ok: #7FBF8F;
+    --radius: 3px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: fixed;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  /* ---- Header ---- */
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 0.6rem;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 2.9rem);
+    line-height: 1.05;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.01em;
+  }
+  .subtitle { color: var(--ink-dim); font-size: 0.98rem; max-width: 46ch; margin-bottom: 2rem; }
+
+  /* ---- Tabs (record-folder style) ---- */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 1.75rem;
+  }
+  .tab {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    padding: 0.65rem 1.1rem;
+    cursor: pointer;
+    border-radius: var(--radius) var(--radius) 0 0;
+    position: relative;
+    top: 1px;
+  }
+  .tab:hover { color: var(--ink-dim); }
+  .tab.active {
+    color: var(--brass);
+    background: var(--card);
+    border-color: var(--card-border);
+    border-bottom: 1px solid var(--card);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadein 0.25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---- Record card ---- */
+  .record-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem 1.3rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .record-card::before, .record-card::after,
+  .corner-tl, .corner-br { content: ''; }
+  .record-card .corner {
+    position: absolute;
+    width: 9px; height: 9px;
+    border-color: var(--brass);
+    opacity: 0.55;
+  }
+  .record-card .corner.tl { top: -1px; left: -1px; border-top: 1.5px solid; border-left: 1.5px solid; }
+  .record-card .corner.br { bottom: -1px; right: -1px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.85rem;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 0.85rem; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--ink-dim);
+    margin-bottom: 0.32rem;
+  }
+  input, select {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    background: var(--paper-deep);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88rem;
+  }
+  select { font-family: 'IBM Plex Sans', sans-serif; }
+  input:focus, select:focus, button:focus-visible, .tab:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
+  }
+
+  .btn-primary {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.98rem;
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--brass);
+    color: #10243D;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-top: 0.5rem;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: var(--brass-hover); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-secondary {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    background: transparent;
+    color: var(--ink-dim);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { color: var(--ink); border-color: var(--ink-faint); }
+
+  /* ---- Appraisal stamp (signature element) ---- */
+  #result-wrap { margin-top: 1.5rem; min-height: 1px; }
+  .stamp-container {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 0 0.5rem;
+  }
+  .stamp {
+    width: 190px; height: 190px;
+    border-radius: 50%;
+    border: 3px solid var(--brass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transform: scale(0.4) rotate(-14deg);
+    opacity: 0;
+    animation: stamp-in 0.45s cubic-bezier(.2,1.4,.4,1) forwards;
+    box-shadow: 0 0 0 3px rgba(217,164,65,0.12), inset 0 0 22px rgba(217,164,65,0.08);
+  }
+  @keyframes stamp-in {
+    0% { transform: scale(0.4) rotate(-14deg); opacity: 0; }
+    60% { transform: scale(1.08) rotate(-4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+  }
+  .stamp-ring-text {
+    position: absolute;
+    inset: 0;
+  }
+  .stamp-price {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--brass);
+    text-align: center;
+    line-height: 1.15;
+  }
+  .stamp-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    color: var(--brass);
+    opacity: 0.75;
+  }
+  .result-caption {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+  }
+  .error-box {
+    background: var(--danger-dim);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+    color: var(--danger);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  /* ---- Batch tab ---- */
+  .dropzone {
+    border: 1.5px dashed var(--card-border);
+    border-radius: var(--radius);
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--ink-dim);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .dropzone.drag { border-color: var(--brass); color: var(--brass); }
+  .batch-actions { display: flex; gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
+  table.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+  }
+  table.results-table th, table.results-table td {
+    border-bottom: 1px solid var(--card-border);
+    padding: 0.5rem 0.6rem;
+    text-align: left;
+  }
+  table.results-table th { color: var(--ink-faint); font-weight: 500; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.06em; }
+  .row-error { color: var(--danger); }
+  .row-ok { color: var(--ok); }
+
+  /* ---- History tab ---- */
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.85rem;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-meta { color: var(--ink-dim); font-size: 0.76rem; }
+  .history-price {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .empty-state {
+    color: var(--ink-faint);
+    font-size: 0.88rem;
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+  #history-chart-wrap { margin-top: 1.25rem; }
+
+  footer {
+    margin-top: 2.5rem;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Field Record · Ames, Iowa · 2006–2010 Sales Index</div>
+  <h1>What's it worth?</h1>
+  <p class="subtitle">Enter a property's details for an appraised value, modeled on real Ames, Iowa home sales.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="single" role="tab">Single Appraisal</button>
+    <button class="tab" data-tab="batch" role="tab">Batch Upload</button>
+    <button class="tab" data-tab="history" role="tab">History</button>
+  </div>
+
+  <!-- ============ SINGLE APPRAISAL ============ -->
+  <div class="panel active" id="panel-single">
+    <form id="predict-form">
+      <div class="grid-2">
+        <div class="record-card">
+          <span class="corner tl"></span><span class="corner br"></span>
+          <div class="section-label">Location &amp; Zoning</div>
+          <div class="field">
+            <label for="Neighborhood">Neighborhood</label>
+            <select id="Neighborhood" required></select>
+          </div>
+          <div class="field">
+            <label for="MSZoning">Zoning</label>
+            <select id="MSZoning" required>
+              <option value="RL">RL — Residential Low Density</option>
+              <option value="RM">RM — Residential Medium Density</option>
+              <option value="FV">FV — Floating Village</option>
+              <option value="RH">RH — Residential High Density</option>
+              <option value="C (all)">C — Commercial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="HouseStyle">House Style</label>
+            <select id="HouseStyle" required>
+              <option value="1Story">1 Story</option>
+              <option value="2Story">2 Story</option>
+              <option value="1.5Fin">1.5 Story Finished</option>
+              <option value="1.5Unf">1.5 Story Unfinished</option>
+              <option value="2.5Fin">2.5 Story Finished</option>
+              <option value="2.5Unf">2.5 Story Unfinished</option>
+              <option value="SFoyer">Split Foyer</option>
+              <option value="SLvl">Split Level</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="BldgType">Building Type</label>
+            <select id="BldgType" required>
+              <option value="1Fam">Single-family</option>
+              <option value="2fmCon">Two-family Conversion</option>
+              <option value="Duplex">Duplex</option>
+              <option value="Twnhs">Townhouse</option>
+              <option value="TwnhsE">Townhouse End Unit</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="record-card">
+          <span class="corner tl"></span><span class="corner br"></span>
+          <div class="section-label">Size &amp; Layout</div>
+          <div class="field">
+            <label for="GrLivArea">Living Area (sqft)</label>
+            <input type="number" id="GrLivArea" value="1500" min="300" max="6000" required>
+          </div>
+          <div class="field">
+            <label for="LotArea">Lot Area (sqft)</label>
+            <input type="number" id="LotArea" value="9000" min="1000" max="50000" required>
+          </div>
+          <div class="field">
+            <label for="TotalBsmtSF">Basement Area (sqft)</label>
+            <input type="number" id="TotalBsmtSF" value="800" min="0" max="4000" required>
+          </div>
+          <div class="field">
+            <label for="1stFlrSF">1st Floor (sqft)</label>
+            <input type="number" id="1stFlrSF" value="900" min="200" max="4000" required>
+          </div>
+          <div class="field">
+            <label for="2ndFlrSF">2nd Floor (sqft)</label>
+            <input type="number" id="2ndFlrSF" value="600" min="0" max="3000" required>
+          </div>
+        </div>
+
+        <div class="record-card">
+          <span class="corner tl"></span><span class="corner br"></span>
+          <div class="section-label">Rooms &amp; Quality</div>
+          <div class="field">
+            <label for="BedroomAbvGr">Bedrooms</label>
+            <input type="number" id="BedroomAbvGr" value="3" min="0" max="8" required>
+          </div>
+          <div class="field">
+            <label for="FullBath">Full Bathrooms</label>
+            <input type="number" id="FullBath" value="2" min="0" max="4" required>
+          </div>
+          <div class="field">
+            <label for="HalfBath">Half Bathrooms</label>
+            <input type="number" id="HalfBath" value="1" min="0" max="2" required>
+          </div>
+          <div class="field">
+            <label for="TotRmsAbvGrd">Total Rooms (above grade)</label>
+            <input type="number" id="TotRmsAbvGrd" value="7" min="2" max="14" required>
+          </div>
+          <div class="field">
+            <label for="OverallQual">Overall Quality (1–10)</label>
+            <input type="number" id="OverallQual" value="6" min="1" max="10" required>
+          </div>
+          <div class="field">
+            <label for="OverallCond">Overall Condition (1–10)</label>
+            <input type="number" id="OverallCond" value="5" min="1" max="10" required>
+          </div>
+          <div class="field">
+            <label for="KitchenQual">Kitchen Quality</label>
+            <select id="KitchenQual" required>
+              <option value="Ex">Excellent</option>
+              <option value="Gd" selected>Good</option>
+              <option value="TA">Typical/Average</option>
+              <option value="Fa">Fair</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ExterQual">Exterior Quality</label>
+            <select id="ExterQual" required>
+              <option value="Ex">Excellent</option>
+              <option value="Gd" selected>Good</option>
+              <option value="TA">Typical/Average</option>
+              <option value="Fa">Fair</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="BsmtQual">Basement Quality</label>
+            <select id="BsmtQual" required>
+              <option value="Ex">Excellent (100+ in)</option>
+              <option value="Gd" selected>Good (90–99 in)</option>
+              <option value="TA">Typical (80–89 in)</option>
+              <option value="Fa">Fair (70–79 in)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="record-card">
+          <span class="corner tl"></span><span class="corner br"></span>
+          <div class="section-label">Garage, Age &amp; Extras</div>
+          <div class="field">
+            <label for="GarageCars">Garage Capacity (cars)</label>
+            <input type="number" id="GarageCars" value="2" min="0" max="4" required>
+          </div>
+          <div class="field">
+            <label for="Fireplaces">Fireplaces</label>
+            <input type="number" id="Fireplaces" value="0" min="0" max="3" required>
+          </div>
+          <div class="field">
+            <label for="CentralAir">Central Air</label>
+            <select id="CentralAir" required>
+              <option value="Y">Yes</option>
+              <option value="N">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="YearBuilt">Year Built</label>
+            <input type="number" id="YearBuilt" value="1995" min="1870" max="2010" required>
+          </div>
+          <div class="field">
+            <label for="YrSold">Year Sold</label>
+            <input type="number" id="YrSold" value="2008" min="2006" max="2010" required>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submit-btn">Appraise Property</button>
+    </form>
+
+    <div id="result-wrap"></div>
+  </div>
+
+  <!-- ============ BATCH UPLOAD ============ -->
+  <div class="panel" id="panel-batch">
+    <div class="record-card">
+      <span class="corner tl"></span><span class="corner br"></span>
+      <div class="section-label">Batch Appraisal — CSV Upload</div>
+      <p style="color:var(--ink-dim); font-size:0.85rem; margin-top:-0.3rem;">
+        Upload a CSV with one row per property. Required columns: Neighborhood, MSZoning, HouseStyle,
+        BldgType, CentralAir, KitchenQual, ExterQual, BsmtQual, GrLivArea, LotArea, BedroomAbvGr,
+        FullBath, HalfBath, OverallQual, OverallCond, YearBuilt, YrSold, GarageCars, TotalBsmtSF,
+        1stFlrSF, 2ndFlrSF, Fireplaces, TotRmsAbvGrd.
+      </p>
+      <div class="dropzone" id="dropzone">
+        Drop a CSV file here, or click to choose one
+        <input type="file" id="csv-input" accept=".csv" style="display:none;">
+      </div>
+      <div class="batch-actions">
+        <button class="btn-secondary" id="download-sample-btn">Download sample CSV</button>
+        <button class="btn-secondary" id="download-results-btn" style="display:none;">Download results CSV</button>
+      </div>
+      <div id="batch-status" style="margin-top:0.8rem; font-family:'IBM Plex Mono', monospace; font-size:0.82rem; color:var(--ink-dim);"></div>
+      <div id="batch-results"></div>
+    </div>
+  </div>
+
+  <!-- ============ HISTORY ============ -->
+  <div class="panel" id="panel-history">
+    <div class="record-card">
+      <span class="corner tl"></span><span class="corner br"></span>
+      <div class="section-label">Appraisal History (stored in this browser)</div>
+      <div id="history-list"></div>
+      <div id="history-chart-wrap" style="display:none;">
+        <canvas id="history-chart" height="90"></canvas>
+      </div>
+      <div class="batch-actions">
+        <button class="btn-secondary" id="clear-history-btn">Clear history</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Model: Gradient Boosting + XGBoost ensemble · R² ≈ 0.92 on held-out Ames Housing test data</footer>
+</div>
+
+<script>
+/* ---------------- Shared constants ---------------- */
+const NEIGHBORHOODS = ['Blmngtn','Blueste','BrDale','BrkSide','ClearCr','CollgCr',
+  'Crawfor','Edwards','Gilbert','IDOTRR','MeadowV','Mitchel','NAmes','NPkVill',
+  'NWAmes','NoRidge','NridgHt','OldTown','SWISU','Sawyer','SawyerW','Somerst',
+  'StoneBr','Timber','Veenker'];
+
+const REQUIRED_FIELDS = ['Neighborhood','MSZoning','HouseStyle','BldgType','CentralAir',
+  'KitchenQual','ExterQual','BsmtQual','GrLivArea','LotArea','BedroomAbvGr','FullBath',
+  'HalfBath','OverallQual','OverallCond','YearBuilt','YrSold','GarageCars','TotalBsmtSF',
+  '1stFlrSF','2ndFlrSF','Fireplaces','TotRmsAbvGrd'];
+
+const nbSelect = document.getElementById('Neighborhood');
+NEIGHBORHOODS.forEach(n => {
+  const opt = document.createElement('option');
+  opt.value = n; opt.textContent = n;
+  if (n === 'CollgCr') opt.selected = true;
+  nbSelect.appendChild(opt);
+});
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'history') renderHistory();
+  });
+});
+
+/* ---------------- Single appraisal ---------------- */
+const form = document.getElementById('predict-form');
+const resultWrap = document.getElementById('result-wrap');
+const submitBtn = document.getElementById('submit-btn');
+
+function fmtMoney(n) {
+  return '$' + Number(n).toLocaleString(undefined, {maximumFractionDigits: 0});
+}
+
+function collectSinglePayload() {
+  return {
+    Neighborhood: document.getElementById('Neighborhood').value,
+    MSZoning: document.getElementById('MSZoning').value,
+    HouseStyle: document.getElementById('HouseStyle').value,
+    BldgType: document.getElementById('BldgType').value,
+    CentralAir: document.getElementById('CentralAir').value,
+    KitchenQual: document.getElementById('KitchenQual').value,
+    ExterQual: document.getElementById('ExterQual').value,
+    BsmtQual: document.getElementById('BsmtQual').value,
+    GrLivArea: document.getElementById('GrLivArea').value,
+    LotArea: document.getElementById('LotArea').value,
+    TotalBsmtSF: document.getElementById('TotalBsmtSF').value,
+    '1stFlrSF': document.getElementById('1stFlrSF').value,
+    '2ndFlrSF': document.getElementById('2ndFlrSF').value,
+    BedroomAbvGr: document.getElementById('BedroomAbvGr').value,
+    FullBath: document.getElementById('FullBath').value,
+    HalfBath: document.getElementById('HalfBath').value,
+    OverallQual: document.getElementById('OverallQual').value,
+    OverallCond: document.getElementById('OverallCond').value,
+    GarageCars: document.getElementById('GarageCars').value,
+    Fireplaces: document.getElementById('Fireplaces').value,
+    TotRmsAbvGrd: document.getElementById('TotRmsAbvGrd').value,
+    YearBuilt: document.getElementById('YearBuilt').value,
+    YrSold: document.getElementById('YrSold').value,
+  };
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Appraising…';
+  resultWrap.innerHTML = '';
+
+  const payload = collectSinglePayload();
+
+  try {
+    const res = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Prediction failed');
+
+    const price = data.predicted_price_usd;
+    resultWrap.innerHTML = `
+      <div class="stamp-container">
+        <div class="stamp">
+          <div class="stamp-ring-text">
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+              <div class="stamp-sub">APPRAISED VALUE</div>
+              <div class="stamp-price">${fmtMoney(price)}</div>
+              <div class="stamp-sub" style="margin-top:4px;">AMES, IOWA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="result-caption">Field Record Filed · ${new Date().toLocaleDateString()}</div>
+    `;
+
+    saveHistoryEntry(payload, price);
+  } catch (err) {
+    resultWrap.innerHTML = `<div class="error-box">Appraisal failed: ${err.message}</div>`;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Appraise Property';
+  }
+});
+
+/* ---------------- History (localStorage) ---------------- */
+const HISTORY_KEY = 'ames_appraisal_history';
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  } catch { return []; }
+}
+
+function saveHistoryEntry(payload, price) {
+  const history = loadHistory();
+  history.unshift({
+    ts: Date.now(),
+    price: price,
+    neighborhood: payload.Neighborhood,
+    grLivArea: Number(payload.GrLivArea),
+    bedrooms: Number(payload.BedroomAbvGr),
+    qual: Number(payload.OverallQual),
+  });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 100)));
+}
+
+let historyChart = null;
+
+function renderHistory() {
+  const history = loadHistory();
+  const listEl = document.getElementById('history-list');
+  const chartWrap = document.getElementById('history-chart-wrap');
+
+  if (history.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">No appraisals yet. Run one from the Single Appraisal tab.</div>';
+    chartWrap.style.display = 'none';
+    return;
+  }
+
+  listEl.innerHTML = history.map(h => `
+    <div class="history-item">
+      <div>
+        <div>${h.neighborhood} · ${h.bedrooms}bd · ${h.grLivArea}sqft · Qual ${h.qual}</div>
+        <div class="history-meta">${new Date(h.ts).toLocaleString()}</div>
+      </div>
+      <div class="history-price">${fmtMoney(h.price)}</div>
+    </div>
+  `).join('');
+
+  chartWrap.style.display = history.length >= 2 ? 'block' : 'none';
+  if (history.length >= 2) {
+    const chronological = [...history].reverse();
+    const ctx = document.getElementById('history-chart').getContext('2d');
+    if (historyChart) historyChart.destroy();
+    historyChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chronological.map((h, i) => `#${i + 1}`),
+        datasets: [{
+          label: 'Appraised value',
+          data: chronological.map(h => h.price),
+          borderColor: '#D9A441',
+          backgroundColor: 'rgba(217,164,65,0.12)',
+          tension: 0.25,
+          fill: true,
+          pointRadius: 3,
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#90AFC9' }, grid: { color: '#1C3B58' } },
+          y: { ticks: { color: '#90AFC9', callback: v => '$' + (v/1000) + 'k' }, grid: { color: '#1C3B58' } },
+        },
+      },
+    });
+  }
+}
+
+document.getElementById('clear-history-btn').addEventListener('click', () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+});
+
+/* ---------------- Batch upload ---------------- */
+const dropzone = document.getElementById('dropzone');
+const csvInput = document.getElementById('csv-input');
+const batchStatus = document.getElementById('batch-status');
+const batchResults = document.getElementById('batch-results');
+const downloadResultsBtn = document.getElementById('download-results-btn');
+let lastBatchResultsCsv = null;
+
+dropzone.addEventListener('click', () => csvInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleCsvFile(e.dataTransfer.files[0]);
+});
+csvInput.addEventListener('change', () => {
+  if (csvInput.files.length) handleCsvFile(csvInput.files[0]);
+});
+
+function handleCsvFile(file) {
+  batchStatus.textContent = 'Parsing ' + file.name + '…';
+  batchResults.innerHTML = '';
+  downloadResultsBtn.style.display = 'none';
+
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    complete: async (parsed) => {
+      const rows = parsed.data;
+      if (rows.length === 0) {
+        batchStatus.textContent = 'No rows found in CSV.';
+        return;
+      }
+      const missingCols = REQUIRED_FIELDS.filter(f => !(f in rows[0]));
+      if (missingCols.length) {
+        batchStatus.innerHTML = `<span style="color:var(--danger)">CSV is missing required columns: ${missingCols.join(', ')}</span>`;
+        return;
+      }
+
+      batchStatus.textContent = `Appraising ${rows.length} properties…`;
+      try {
+        const res = await fetch('/api/batch_predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ records: rows }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Batch prediction failed');
+        renderBatchResults(rows, data);
+      } catch (err) {
+        batchStatus.innerHTML = `<span style="color:var(--danger)">${err.message}</span>`;
+      }
+    },
+    error: (err) => { batchStatus.innerHTML = `<span style="color:var(--danger)">Parse error: ${err.message}</span>`; },
+  });
+}
+
+function renderBatchResults(rows, data) {
+  const priceByRow = {};
+  data.predictions.forEach(p => { priceByRow[p.row] = p.predicted_price_usd; });
+  const errorByRow = {};
+  data.errors.forEach(e => { errorByRow[e.row] = e.error; });
+
+  batchStatus.textContent = `${data.predictions.length} appraised, ${data.errors.length} failed.`;
+
+  let tableHtml = '<table class="results-table"><thead><tr><th>#</th><th>Neighborhood</th><th>Living Area</th><th>Result</th></tr></thead><tbody>';
+  rows.forEach((row, i) => {
+    if (i in priceByRow) {
+      tableHtml += `<tr><td>${i + 1}</td><td>${row.Neighborhood || ''}</td><td>${row.GrLivArea || ''}</td><td class="row-ok">${fmtMoney(priceByRow[i])}</td></tr>`;
+    } else {
+      tableHtml += `<tr><td>${i + 1}</td><td>${row.Neighborhood || ''}</td><td>${row.GrLivArea || ''}</td><td class="row-error">${errorByRow[i] || 'error'}</td></tr>`;
+    }
+  });
+  tableHtml += '</tbody></table>';
+  batchResults.innerHTML = tableHtml;
+
+  const csvRows = rows.map((row, i) => ({
+    ...row,
+    predicted_price_usd: i in priceByRow ? priceByRow[i] : '',
+    error: errorByRow[i] || '',
+  }));
+  lastBatchResultsCsv = Papa.unparse(csvRows);
+  downloadResultsBtn.style.display = 'inline-block';
+}
+
+downloadResultsBtn.addEventListener('click', () => {
+  if (!lastBatchResultsCsv) return;
+  downloadBlob(lastBatchResultsCsv, 'appraisal_results.csv');
+});
+
+document.getElementById('download-sample-btn').addEventListener('click', () => {
+  const sample = Papa.unparse([{
+    Neighborhood: 'CollgCr', MSZoning: 'RL', HouseStyle: '2Story', BldgType: '1Fam', CentralAir: 'Y',
+    KitchenQual: 'Gd', ExterQual: 'Gd', BsmtQual: 'Gd', GrLivArea: 1710, LotArea: 8450,
+    BedroomAbvGr: 3, FullBath: 2, HalfBath: 1, OverallQual: 7, OverallCond: 5,
+    YearBuilt: 2003, YrSold: 2008, GarageCars: 2, TotalBsmtSF: 856,
+    '1stFlrSF': 856, '2ndFlrSF': 854, Fireplaces: 0, TotRmsAbvGrd: 8,
+  }, {
+    Neighborhood: 'OldTown', MSZoning: 'RM', HouseStyle: '1Story', BldgType: '1Fam', CentralAir: 'N',
+    KitchenQual: 'TA', ExterQual: 'TA', BsmtQual: 'TA', GrLivArea: 900, LotArea: 5000,
+    BedroomAbvGr: 2, FullBath: 1, HalfBath: 0, OverallQual: 4, OverallCond: 5,
+    YearBuilt: 1930, YrSold: 2007, GarageCars: 0, TotalBsmtSF: 700,
+    '1stFlrSF': 900, '2ndFlrSF': 0, Fireplaces: 0, TotRmsAbvGrd: 5,
+  }]);
+  downloadBlob(sample, 'sample_properties.csv');
+});
+
+function downloadBlob(text, filename) {
+  const blob = new Blob([text], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

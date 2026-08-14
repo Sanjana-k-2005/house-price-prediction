@@ -1,0 +1,582 @@
+{
+  "best_model": "Ensemble_GradientBoosting+Lasso",
+  "all_results": {
+    "LinearRegression": {
+      "RMSE": 22327.08254498542,
+      "MAE": 16465.399999236768,
+      "R2": 0.9050192679942872,
+      "MAPE_%": 10.661935687859888,
+      "CV_R2_mean": 0.8951467476656496,
+      "CV_R2_std": 0.01785877314875464,
+      "fit_time_sec": 0.15
+    },
+    "Ridge": {
+      "RMSE": 22216.651953095763,
+      "MAE": 16424.352382645808,
+      "R2": 0.9059565010148235,
+      "MAPE_%": 10.643663145200684,
+      "CV_R2_mean": 0.8976188517553659,
+      "CV_R2_std": 0.017398782290586026,
+      "fit_time_sec": 0.12
+    },
+    "Lasso": {
+      "RMSE": 22073.032287419654,
+      "MAE": 16289.08659252992,
+      "R2": 0.907168460359927,
+      "MAPE_%": 10.479784890094914,
+      "CV_R2_mean": 0.9032126233023983,
+      "CV_R2_std": 0.017679502103243025,
+      "fit_time_sec": 0.12
+    },
+    "RandomForest": {
+      "RMSE": 24166.653962054846,
+      "MAE": 16861.34658806744,
+      "R2": 0.8887232063327201,
+      "MAPE_%": 10.678601522741154,
+      "CV_R2_mean": 0.8825813373389432,
+      "CV_R2_std": 0.025802558243340018,
+      "fit_time_sec": 1.54
+    },
+    "GradientBoosting": {
+      "RMSE": 21369.309633797544,
+      "MAE": 15057.430453023298,
+      "R2": 0.912993331436716,
+      "MAPE_%": 9.241516172886783,
+      "CV_R2_mean": 0.8930994219258487,
+      "CV_R2_std": 0.0274727965558,
+      "fit_time_sec": 4.33
+    },
+    "Ensemble_GradientBoosting+Lasso": {
+      "RMSE": 20313.115021450958,
+      "MAE": 14538.968331373533,
+      "R2": 0.9213815256644159,
+      "MAPE_%": 9.164832620648976
+    }
+  },
+  "n_train": 1164,
+  "n_test": 292,
+  "features_numeric": [
+    "GrLivArea",
+    "LogGrLivArea",
+    "LotArea",
+    "LotFrontage",
+    "BedroomAbvGr",
+    "TotalBath",
+    "OverallQual",
+    "OverallCond",
+    "HouseAge",
+    "RemodAge",
+    "WasRemodeled",
+    "GarageCars",
+    "TotalSF",
+    "TotalPorchSF",
+    "MasVnrArea",
+    "Fireplaces",
+    "TotRmsAbvGrd",
+    "HasPool",
+    "HasFireplace",
+    "HasGarage",
+    "HasBasement",
+    "HasMasVnr"
+  ],
+  "features_categorical": [
+    "Neighborhood",
+    "MSZoning",
+    "HouseStyle",
+    "BldgType",
+    "CentralAir",
+    "KitchenQual",
+    "ExterQual",
+    "ExterCond",
+    "BsmtQual",
+    "BsmtExposure",
+    "GarageType",
+    "GarageFinish",
+    "FireplaceQu",
+    "Functional",
+    "SaleCondition"
+  ],
+  "feature_importance": [
+    {
+      "feature": "TotalSF",
+      "importance": 0.4560384027759742
+    },
+    {
+      "feature": "OverallQual",
+      "importance": 0.3371518545777939
+    },
+    {
+      "feature": "HouseAge",
+      "importance": 0.025634089397711605
+    },
+    {
+      "feature": "GarageCars",
+      "importance": 0.021822220517861122
+    },
+    {
+      "feature": "BsmtQual_Ex",
+      "importance": 0.017286047368668074
+    },
+    {
+      "feature": "RemodAge",
+      "importance": 0.015879526036777343
+    },
+    {
+      "feature": "LotArea",
+      "importance": 0.01552931686008309
+    },
+    {
+      "feature": "TotRmsAbvGrd",
+      "importance": 0.01005104325431053
+    },
+    {
+      "feature": "GrLivArea",
+      "importance": 0.008289085474246357
+    },
+    {
+      "feature": "TotalPorchSF",
+      "importance": 0.007838824060942683
+    },
+    {
+      "feature": "OverallCond",
+      "importance": 0.007027566775822376
+    },
+    {
+      "feature": "FireplaceQu_None",
+      "importance": 0.006241185354065728
+    },
+    {
+      "feature": "TotalBath",
+      "importance": 0.005771555336766193
+    },
+    {
+      "feature": "LogGrLivArea",
+      "importance": 0.005610956952294597
+    },
+    {
+      "feature": "BsmtExposure_Gd",
+      "importance": 0.005070257247672646
+    },
+    {
+      "feature": "Fireplaces",
+      "importance": 0.004929065955428612
+    },
+    {
+      "feature": "LotFrontage",
+      "importance": 0.0039704541961216215
+    },
+    {
+      "feature": "KitchenQual_Ex",
+      "importance": 0.003529489556355277
+    },
+    {
+      "feature": "SaleCondition_Partial",
+      "importance": 0.003355139315542934
+    },
+    {
+      "feature": "Neighborhood_Crawfor",
+      "importance": 0.0029928349703847055
+    },
+    {
+      "feature": "KitchenQual_Gd",
+      "importance": 0.0026658874086119277
+    },
+    {
+      "feature": "KitchenQual_TA",
+      "importance": 0.002508634267732613
+    },
+    {
+      "feature": "BsmtExposure_No",
+      "importance": 0.002378365960334609
+    },
+    {
+      "feature": "MasVnrArea",
+      "importance": 0.0022003562921729023
+    },
+    {
+      "feature": "GarageType_Attchd",
+      "importance": 0.0021997461584368732
+    },
+    {
+      "feature": "GarageFinish_Unf",
+      "importance": 0.002055604160830106
+    },
+    {
+      "feature": "Neighborhood_StoneBr",
+      "importance": 0.001964046864102848
+    },
+    {
+      "feature": "MSZoning_RL",
+      "importance": 0.00177373530497138
+    },
+    {
+      "feature": "CentralAir_Y",
+      "importance": 0.0016722294724558185
+    },
+    {
+      "feature": "SaleCondition_Abnorml",
+      "importance": 0.001381698065823775
+    },
+    {
+      "feature": "HasFireplace",
+      "importance": 0.0012585548774404227
+    },
+    {
+      "feature": "CentralAir_N",
+      "importance": 0.001192223646959468
+    },
+    {
+      "feature": "BedroomAbvGr",
+      "importance": 0.0010512025297093768
+    },
+    {
+      "feature": "MSZoning_RM",
+      "importance": 0.000809433931848184
+    },
+    {
+      "feature": "BldgType_1Fam",
+      "importance": 0.0008019852877401943
+    },
+    {
+      "feature": "Functional_Typ",
+      "importance": 0.0007867042953723621
+    },
+    {
+      "feature": "GarageFinish_None",
+      "importance": 0.0007701036142158856
+    },
+    {
+      "feature": "MSZoning_FV",
+      "importance": 0.0007341578930739668
+    },
+    {
+      "feature": "SaleCondition_Family",
+      "importance": 0.0005983665322441577
+    },
+    {
+      "feature": "Neighborhood_Veenker",
+      "importance": 0.0005176629827876377
+    },
+    {
+      "feature": "HouseStyle_2Story",
+      "importance": 0.0003892952810139321
+    },
+    {
+      "feature": "WasRemodeled",
+      "importance": 0.00036161260182005286
+    },
+    {
+      "feature": "Neighborhood_NridgHt",
+      "importance": 0.0003156595171042349
+    },
+    {
+      "feature": "GarageType_2Types",
+      "importance": 0.0002972628429154796
+    },
+    {
+      "feature": "HouseStyle_1Story",
+      "importance": 0.0002895143614432945
+    },
+    {
+      "feature": "ExterQual_Ex",
+      "importance": 0.00028533418591746094
+    },
+    {
+      "feature": "Neighborhood_OldTown",
+      "importance": 0.0002819290421613792
+    },
+    {
+      "feature": "Functional_Mod",
+      "importance": 0.00025047098468518287
+    },
+    {
+      "feature": "SaleCondition_Normal",
+      "importance": 0.0002494279849016647
+    },
+    {
+      "feature": "SaleCondition_Alloca",
+      "importance": 0.00024176603646622723
+    },
+    {
+      "feature": "BldgType_Duplex",
+      "importance": 0.00019749970445638818
+    },
+    {
+      "feature": "Neighborhood_BrkSide",
+      "importance": 0.0001886844902614454
+    },
+    {
+      "feature": "HouseStyle_2.5Unf",
+      "importance": 0.00018444499650629084
+    },
+    {
+      "feature": "GarageFinish_Fin",
+      "importance": 0.0001832933635893864
+    },
+    {
+      "feature": "GarageType_CarPort",
+      "importance": 0.00017821126800870906
+    },
+    {
+      "feature": "Functional_Maj1",
+      "importance": 0.00017529550778674127
+    },
+    {
+      "feature": "Functional_Min1",
+      "importance": 0.00016755265128053665
+    },
+    {
+      "feature": "GarageFinish_RFn",
+      "importance": 0.00016709319732925997
+    },
+    {
+      "feature": "Neighborhood_NoRidge",
+      "importance": 0.00015937773878347763
+    },
+    {
+      "feature": "FireplaceQu_TA",
+      "importance": 0.0001306284577388426
+    },
+    {
+      "feature": "ExterCond_TA",
+      "importance": 0.00012121997451615429
+    },
+    {
+      "feature": "ExterQual_Gd",
+      "importance": 0.00012010717928352542
+    },
+    {
+      "feature": "MSZoning_C (all)",
+      "importance": 0.00011980272802535253
+    },
+    {
+      "feature": "Neighborhood_Edwards",
+      "importance": 0.00010369551885187633
+    },
+    {
+      "feature": "FireplaceQu_Gd",
+      "importance": 0.00010332733297680873
+    },
+    {
+      "feature": "ExterCond_Gd",
+      "importance": 9.796089977629583e-05
+    },
+    {
+      "feature": "FireplaceQu_Ex",
+      "importance": 9.434431361137301e-05
+    },
+    {
+      "feature": "HasPool",
+      "importance": 9.197830276727907e-05
+    },
+    {
+      "feature": "Neighborhood_Sawyer",
+      "importance": 9.03902262228353e-05
+    },
+    {
+      "feature": "Neighborhood_Mitchel",
+      "importance": 8.919034149503257e-05
+    },
+    {
+      "feature": "Neighborhood_ClearCr",
+      "importance": 8.484074442533421e-05
+    },
+    {
+      "feature": "HouseStyle_SLvl",
+      "importance": 8.328358243268975e-05
+    },
+    {
+      "feature": "KitchenQual_Fa",
+      "importance": 8.250345698668446e-05
+    },
+    {
+      "feature": "Neighborhood_NAmes",
+      "importance": 7.538914540092507e-05
+    },
+    {
+      "feature": "Neighborhood_Gilbert",
+      "importance": 6.661908585292042e-05
+    },
+    {
+      "feature": "Neighborhood_Somerst",
+      "importance": 6.298421994716e-05
+    },
+    {
+      "feature": "GarageType_Detchd",
+      "importance": 5.2619716187182935e-05
+    },
+    {
+      "feature": "GarageType_BuiltIn",
+      "importance": 4.9886658201199696e-05
+    },
+    {
+      "feature": "Neighborhood_NWAmes",
+      "importance": 4.105224519660701e-05
+    },
+    {
+      "feature": "Neighborhood_Blmngtn",
+      "importance": 3.8615268597982704e-05
+    },
+    {
+      "feature": "BsmtExposure_Mn",
+      "importance": 3.752085152709043e-05
+    },
+    {
+      "feature": "GarageType_Basment",
+      "importance": 3.476576910615945e-05
+    },
+    {
+      "feature": "ExterQual_TA",
+      "importance": 3.0744134432816694e-05
+    },
+    {
+      "feature": "BldgType_TwnhsE",
+      "importance": 2.9357427715631447e-05
+    },
+    {
+      "feature": "HasMasVnr",
+      "importance": 2.8885704168515224e-05
+    },
+    {
+      "feature": "BsmtExposure_Av",
+      "importance": 2.5624835502695346e-05
+    },
+    {
+      "feature": "HouseStyle_1.5Unf",
+      "importance": 1.8694334954573617e-05
+    },
+    {
+      "feature": "Neighborhood_MeadowV",
+      "importance": 1.7216517963219142e-05
+    },
+    {
+      "feature": "BsmtQual_TA",
+      "importance": 1.6981003194434906e-05
+    },
+    {
+      "feature": "BldgType_2fmCon",
+      "importance": 1.2551535176480813e-05
+    },
+    {
+      "feature": "BsmtQual_None",
+      "importance": 1.1197659190049842e-05
+    },
+    {
+      "feature": "Neighborhood_SWISU",
+      "importance": 1.0986716816544704e-05
+    },
+    {
+      "feature": "Functional_Sev",
+      "importance": 7.91178093941154e-06
+    },
+    {
+      "feature": "BsmtQual_Fa",
+      "importance": 3.394240638574045e-06
+    },
+    {
+      "feature": "GarageType_None",
+      "importance": 3.149591166799296e-06
+    },
+    {
+      "feature": "ExterQual_Fa",
+      "importance": 3.0079020742394564e-06
+    },
+    {
+      "feature": "BsmtQual_Gd",
+      "importance": 2.810170050532973e-06
+    },
+    {
+      "feature": "FireplaceQu_Po",
+      "importance": 1.4191387688890658e-06
+    },
+    {
+      "feature": "HasGarage",
+      "importance": 0.0
+    },
+    {
+      "feature": "HasBasement",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_Blueste",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_BrDale",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_CollgCr",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_IDOTRR",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_NPkVill",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_SawyerW",
+      "importance": 0.0
+    },
+    {
+      "feature": "Neighborhood_Timber",
+      "importance": 0.0
+    },
+    {
+      "feature": "MSZoning_RH",
+      "importance": 0.0
+    },
+    {
+      "feature": "HouseStyle_1.5Fin",
+      "importance": 0.0
+    },
+    {
+      "feature": "HouseStyle_2.5Fin",
+      "importance": 0.0
+    },
+    {
+      "feature": "HouseStyle_SFoyer",
+      "importance": 0.0
+    },
+    {
+      "feature": "BldgType_Twnhs",
+      "importance": 0.0
+    },
+    {
+      "feature": "ExterCond_Ex",
+      "importance": 0.0
+    },
+    {
+      "feature": "ExterCond_Fa",
+      "importance": 0.0
+    },
+    {
+      "feature": "ExterCond_Po",
+      "importance": 0.0
+    },
+    {
+      "feature": "BsmtExposure_None",
+      "importance": 0.0
+    },
+    {
+      "feature": "FireplaceQu_Fa",
+      "importance": 0.0
+    },
+    {
+      "feature": "Functional_Maj2",
+      "importance": 0.0
+    },
+    {
+      "feature": "Functional_Min2",
+      "importance": 0.0
+    },
+    {
+      "feature": "SaleCondition_AdjLand",
+      "importance": 0.0
+    }
+  ],
+  "used_xgboost": false
+}

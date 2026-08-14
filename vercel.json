@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/predict.py", "use": "@vercel/python" },
+    { "src": "api/batch_predict.py", "use": "@vercel/python" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/predict", "dest": "api/predict.py" },
+    { "src": "/api/batch_predict", "dest": "api/batch_predict.py" },
+    { "src": "/(.*)", "dest": "public/$1" }
+  ]
+}
